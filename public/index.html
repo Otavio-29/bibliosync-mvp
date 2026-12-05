@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiblioSync MVP</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; background: #111827; color: #f9fafb; }
+    h1, h2 { margin-bottom: 8px; }
+    section { background: #1f2937; padding: 16px; border-radius: 8px; margin-bottom: 20px; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    input, select, button { padding: 8px 10px; border-radius: 6px; border: 1px solid #374151; }
+    input, select { background: #111827; color: #f9fafb; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1d4ed8; }
+    button.devolver { background: #059669; padding: 5px 8px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #374151; padding: 8px; text-align: left; }
+    #msg { margin-bottom: 12px; color: #93c5fd; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <h1>BiblioSync — Controle de Biblioteca</h1>
+  <div id="msg"></div>
+
+  <section>
+    <h2>Livros</h2>
+    <form id="form-livro">
+      <input type="text" name="titulo" placeholder="Título" required />
+      <input type="text" name="autor" placeholder="Autor" required />
+      <input type="text" name="isbn" placeholder="ISBN único" required />
+      <button type="submit">Cadastrar Livro</button>
+    </form>
+    <table>
+      <thead><tr><th>ID</th><th>Título</th><th>Autor</th><th>ISBN</th><th>Status</th></tr></thead>
+      <tbody id="lista-livros"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Empréstimos</h2>
+    <form id="form-emprestimo">
+      <select name="id_usuario" id="select-usuario" required></select>
+      <select name="id_livro" id="select-livro" required></select>
+      <input type="date" name="data_emprestimo" id="data-emp" required />
+      <input type="date" name="data_devolucao" id="data-dev" required />
+      <button type="submit">Registrar Empréstimo</button>
+    </form>
+    <table>
+      <thead><tr><th>ID</th><th>Usuário</th><th>Livro</th><th>Empréstimo</th><th>Devolução</th><th>Status</th><th>Ação</th></tr></thead>
+      <tbody id="lista-emprestimos"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const msg = document.getElementById("msg");
+    const hoje = new Date().toISOString().slice(0, 10);
+    document.getElementById("data-emp").value = hoje;
+
+    function setMsg(texto) { msg.textContent = texto; }
+
+    async function carregarTudo() {
+      const [uRes, lRes, eRes] = await Promise.all([
+        fetch("/api/usuarios"),
+        fetch("/api/livros"),
+        fetch("/api/emprestimos")
+      ]);
+      const usuarios = await uRes.json();
+      const livros = await lRes.json();
+      const emprestimos = await eRes.json();
+
+      document.getElementById("select-usuario").innerHTML = usuarios
+        .map(u => `<option value="${u.id_usuario}">${u.nome} (${u.matricula})</option>`).join("");
+
+      const disponiveis = livros.filter(l => l.status === "DISPONIVEL");
+      document.getElementById("select-livro").innerHTML = disponiveis.length
+        ? disponiveis.map(l => `<option value="${l.id_livro}">${l.titulo}</option>`).join("")
+        : `<option value="">Nenhum livro disponível</option>`;
+
+      document.getElementById("lista-livros").innerHTML = livros.map(l => `
+        <tr><td>${l.id_livro}</td><td>${l.titulo}</td><td>${l.autor}</td><td>${l.isbn}</td><td>${l.status}</td></tr>
+      `).join("");
+
+      document.getElementById("lista-emprestimos").innerHTML = emprestimos.map(e => `
+        <tr>
+          <td>${e.id_emprestimo}</td>
+          <td>${e.nome_usuario}</td>
+          <td>${e.titulo_livro}</td>
+          <td>${String(e.data_emprestimo).slice(0, 10)}</td>
+          <td>${String(e.data_devolucao).slice(0, 10)}</td>
+          <td>${e.status_emprestimo}</td>
+          <td>${e.status_emprestimo === "ATIVO"
+            ? `<button class="devolver" onclick="devolver(${e.id_emprestimo})">Devolver</button>`
+            : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("form-livro").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const res = await fetch("/api/livros", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(fd.entries()))
+      });
+      const data = await res.json();
+      if (!res.ok) return setMsg(data.erro || "Erro ao cadastrar livro.");
+      ev.target.reset();
+      setMsg("Livro cadastrado com sucesso.");
+      carregarTudo();
+    });
+
+    document.getElementById("form-emprestimo").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const payload = Object.fromEntries(fd.entries());
+      const res = await fetch("/api/emprestimos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return setMsg(data.erro || "Erro ao registrar empréstimo.");
+      setMsg("Empréstimo registrado com sucesso.");
+      carregarTudo();
+    });
+
+    async function devolver(id) {
+      const res = await fetch(`/api/emprestimos/${id}/devolver`, { method: "PATCH" });
+      const data = await res.json();
+      if (!res.ok) return setMsg(data.erro || "Erro ao devolver.");
+      setMsg("Devolução concluída.");
+      carregarTudo();
+    }
+
+    carregarTudo().catch(() => setMsg("Verifique se o banco MySQL está rodando."));
+  </script>
+</body>
+</html>
