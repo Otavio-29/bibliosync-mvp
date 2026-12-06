@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiblioSync - Consulta do Acervo</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <!-- Cabecalho padrao com navegacao do aluno -->
+  <header class="topo">
+    <a href="acervo.html" class="marca" style="color: #fff; text-decoration: none;">
+      <span class="marca-icone">BS</span>
+      <span>BIBLIOSYNC</span>
+    </a>
+
+    <nav class="menu-topo">
+      <button type="button" id="menu-buscar-acervo">Buscar Acervo</button>
+      <button type="button" id="menu-meus-emprestimos">Meus Empréstimos</button>
+      <span id="identificacao-usuario" class="usuario-info">Aluno: Visitante</span>
+      <button type="button" id="btn-sair">Sair</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Visao principal: consulta do acervo -->
+    <section id="secao-acervo">
+      <form id="form-busca" class="barra-busca">
+        <input
+          type="text"
+          id="campo-busca"
+          placeholder="Digite o título, autor ou ISBN..."
+          aria-label="Digite o título, autor ou ISBN"
+        >
+        <button type="submit" class="btn btn-primario">Pesquisar</button>
+      </form>
+
+      <div id="mensagem-acervo" class="mensagem" role="alert"></div>
+      <div id="lista-livros" class="grid-livros"></div>
+    </section>
+
+    <!-- Visao secundaria: emprestimos do aluno -->
+    <section id="secao-emprestimos" class="card" style="display: none;">
+      <h2>Meus Empréstimos</h2>
+      <div id="mensagem-emprestimos" class="mensagem" role="alert"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Livro</th>
+            <th>ISBN</th>
+            <th>Data Empréstimo</th>
+            <th>Data Devolução</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-meus-emprestimos"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Modal simples para exibir detalhes do livro -->
+  <div id="modal-detalhes" class="modal-fundo" aria-hidden="true">
+    <div class="modal-caixa">
+      <h3 id="detalhe-titulo">Detalhes do Livro</h3>
+      <p><strong>Autor:</strong> <span id="detalhe-autor"></span></p>
+      <p><strong>ISBN:</strong> <span id="detalhe-isbn"></span></p>
+      <p><strong>Status:</strong> <span id="detalhe-status"></span></p>
+      <p id="detalhe-orientacao" style="font-size: 13px; color: #4a5568;"></p>
+      <div class="centro" style="margin-top: 18px;">
+        <button type="button" id="btn-fechar-modal" class="btn btn-primario btn-pequeno">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/acervo.js"></script>
+</body>
+</html>
