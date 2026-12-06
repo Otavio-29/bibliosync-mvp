@@ -1,5 +1,5 @@
-DROP DATABASE IF EXISTS bibliosync;
-CREATE DATABASE bibliosync;
+﻿DROP DATABASE IF EXISTS bibliosync;
+CREATE DATABASE bibliosync CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE bibliosync;
 
 CREATE TABLE usuario (
@@ -10,7 +10,7 @@ CREATE TABLE usuario (
     perfil VARCHAR(20) NOT NULL,
     matricula VARCHAR(20) NOT NULL UNIQUE,
     ativo BOOLEAN NOT NULL DEFAULT TRUE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE livro (
     id_livro INT AUTO_INCREMENT PRIMARY KEY,
@@ -18,7 +18,7 @@ CREATE TABLE livro (
     autor VARCHAR(100) NOT NULL,
     isbn VARCHAR(20) NOT NULL UNIQUE,
     status VARCHAR(20) NOT NULL DEFAULT 'DISPONIVEL'
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE emprestimo (
     id_emprestimo INT AUTO_INCREMENT PRIMARY KEY,
@@ -29,7 +29,7 @@ CREATE TABLE emprestimo (
     status_emprestimo VARCHAR(20) NOT NULL DEFAULT 'ATIVO',
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
     FOREIGN KEY (id_livro) REFERENCES livro(id_livro)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO usuario (nome, email, senha, perfil, matricula, ativo) VALUES
 ('Bibliotecário Admin', 'admin@bibliosync.com', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'BIBLIOTECARIO', 'ADM001', TRUE),
