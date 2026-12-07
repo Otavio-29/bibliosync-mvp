@@ -2,10 +2,10 @@
 
 const formLogin = document.getElementById("form-login");
 const mensagemLogin = document.getElementById("mensagem-login");
-const btnEsqueciSenha = document.getElementById("btn-esqueci-senha");
+const btnEsqueciSenha = (document.getElementById("link-esqueci-senha") || document.getElementById("btn-esqueci-senha"));
 
 // Aviso simples caso o usuario clique em "Esqueci minha senha"
-btnEsqueciSenha.addEventListener("click", () => {
+if (btnEsqueciSenha) btnEsqueciSenha.addEventListener("click", () => {
   mostrarMensagem(
     mensagemLogin,
     "Para redefinir sua senha, procure a secretaria ou o administrador da biblioteca.",

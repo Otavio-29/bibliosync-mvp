@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-  <!-- Cabecalho padrao com navegacao do bibliotecario -->
   <header class="topo">
     <a href="bibliotecario.html" class="marca" style="color: #fff; text-decoration: none;">
       <span class="marca-icone">BS</span>
@@ -15,119 +14,182 @@
     </a>
 
     <nav class="menu-topo">
-      <button type="button" id="menu-cadastrar-livro">Cadastrar Livro</button>
-      <button type="button" id="menu-gerenciar-emprestimos">Gerenciar Empréstimos</button>
-      <span id="identificacao-bibliotecario" class="usuario-info">Bibliotecário: Admin</span>
+      <button type="button" id="aba-gerenciar-emprestimos" class="aba-ativa">Gerenciar Empréstimos</button>
+      <button type="button" id="aba-cadastrar-livro">Cadastrar Livro</button>
+      <button type="button" id="aba-livros-cadastrados">Livros Cadastrados</button>
+      <span id="identificacao-bibliotecario" class="usuario-info">Bibliotecário</span>
       <button type="button" id="btn-sair">Sair</button>
     </nav>
   </header>
 
   <main class="container">
-    <!-- Visao principal: gerenciamento de emprestimos -->
-    <section id="secao-emprestimos">
-      <div class="card">
+    <div id="visao-gerenciar-emprestimos">
+      <section class="card card-centralizado">
         <h2>Registro de Novo Empréstimo</h2>
 
         <form id="form-emprestimo">
-          <div class="linha-form">
+          <div class="linha-dupla">
             <div class="grupo-campo">
               <label for="matricula-aluno">Matrícula do Aluno</label>
-              <input type="text" id="matricula-aluno" placeholder="Ex.: 20260102" required>
+              <input type="text" id="matricula-aluno" placeholder="" required>
             </div>
 
             <div class="grupo-campo">
               <label for="isbn-livro">ISBN do Livro</label>
-              <input type="text" id="isbn-livro" placeholder="Ex.: 9788575225011" required>
+              <input type="text" id="isbn-livro" placeholder="" required>
             </div>
           </div>
 
-          <div class="grupo-campo" style="overflow-x: auto;">
-            <table class="tabela-previa">
-              <thead>
-                <tr>
-                  <th>Aluno</th>
-                  <th>Livro</th>
-                  <th>Data Empréstimo</th>
-                  <th>Data Devolução</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td id="previa-aluno">-</td>
-                  <td id="previa-livro">-</td>
-                  <td id="previa-data-emprestimo">-</td>
-                  <td id="previa-data-devolucao">-</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="centro">
-            <button type="submit" class="btn btn-sucesso">Registrar Empréstimo</button>
-          </div>
-
-          <div id="mensagem-emprestimo" class="mensagem" role="alert"></div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Resumo de Pendências</h2>
-        <div id="mensagem-pendencias" class="mensagem" role="alert"></div>
-        <div style="overflow-x: auto;">
-          <table>
+          <table class="tabela-previa-emprestimo">
             <thead>
               <tr>
                 <th>Aluno</th>
                 <th>Livro</th>
-                <th>Status</th>
-                <th>Prazo</th>
-                <th>Ação</th>
+                <th>Data Empréstimo</th>
+                <th>Data Devolução</th>
               </tr>
             </thead>
-            <tbody id="tabela-pendencias"></tbody>
+            <tbody>
+              <tr>
+                <td id="previa-aluno">-</td>
+                <td id="previa-livro">-</td>
+                <td id="previa-data-emprestimo">-</td>
+                <td id="previa-devolucao">-</td>
+              </tr>
+            </tbody>
           </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- Visao secundaria: cadastro de livro -->
-    <section id="secao-cadastro-livro" class="card" style="display: none; max-width: 560px; margin: 0 auto 24px;">
-      <h2>Cadastrar Livro</h2>
+          <div id="mensagem-emprestimo" class="mensagem" role="alert"></div>
 
-      <form id="form-livro">
-        <div class="grupo-campo">
-          <label for="titulo-livro">Título</label>
-          <input type="text" id="titulo-livro" placeholder="Ex.: Padrões de Projeto" required>
-        </div>
+          <div class="acao-centralizada">
+            <button type="submit" class="btn btn-sucesso">Registrar Empréstimo</button>
+          </div>
+        </form>
+      </section>
 
-        <div class="grupo-campo">
-          <label for="autor-livro">Autor</label>
-          <input type="text" id="autor-livro" placeholder="Ex.: Erich Gamma" required>
-        </div>
+      <section class="card card-centralizado">
+        <h2>Resumo de Pendências</h2>
+        <div id="mensagem-pendencias" class="mensagem" role="alert"></div>
 
-        <div class="linha-form">
-          <div class="grupo-campo">
-            <label for="novo-isbn-livro">ISBN</label>
-            <input type="text" id="novo-isbn-livro" placeholder="Ex.: 9788573076103" required>
+        <table>
+          <thead>
+            <tr>
+              <th>Aluno</th>
+              <th>Livro</th>
+              <th>Status</th>
+              <th>Prazo</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-pendencias"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <div id="visao-cadastrar-livro" style="display: none;">
+      <section class="card">
+        <h2>Cadastrar Livro</h2>
+
+        <form id="form-cadastro-livro">
+          <div class="linha-dupla">
+            <div class="grupo-campo">
+              <label for="titulo-livro">Título</label>
+              <input type="text" id="titulo-livro" placeholder="Digite o título do livro" required>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="autor-livro">Autor</label>
+              <input type="text" id="autor-livro" placeholder="Digite o nome do autor" required>
+            </div>
           </div>
 
-          <div class="grupo-campo">
-            <label for="status-livro">Status inicial</label>
-            <select id="status-livro">
-              <option value="DISPONIVEL">DISPONIVEL</option>
-              <option value="ALUGADO">ALUGADO</option>
-            </select>
+          <div class="linha-dupla">
+            <div class="grupo-campo">
+              <label for="isbn-novo-livro">ISBN</label>
+              <input type="text" id="isbn-novo-livro" placeholder="Ex: 9788535902778" required>
+            </div>
+
+            <div class="grupo-campo">
+              <label for="capa-livro-arquivo">Capa do Livro (JPG, PNG ou WEBP)</label>
+              <input type="file" id="capa-livro-arquivo" accept="image/jpeg,image/png,image/webp">
+            </div>
           </div>
+
+          <div id="mensagem-livro" class="mensagem" role="alert"></div>
+
+          <button type="submit" class="btn btn-primario">Cadastrar Livro</button>
+        </form>
+      </section>
+    </div>
+
+    <div id="visao-livros-cadastrados" style="display: none;">
+      <section class="card">
+        <h2>Livros Cadastrados</h2>
+
+        <div class="barra-filtro-livros">
+          <input
+            type="text"
+            id="filtro-livros-biblio"
+            placeholder="Filtrar livros cadastrados por título, autor ou ISBN..."
+          >
         </div>
 
-        <div class="centro">
-          <button type="submit" class="btn btn-primario">Salvar Livro</button>
-        </div>
+        <div id="mensagem-lista-livros" class="mensagem" role="alert"></div>
 
-        <div id="mensagem-livro" class="mensagem" role="alert"></div>
-      </form>
-    </section>
+        <table>
+          <thead>
+            <tr>
+              <th>Capa</th>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>ISBN</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-livros-cadastrados"></tbody>
+        </table>
+      </section>
+    </div>
   </main>
+
+  
+  <div id="modal-editar-livro" class="modal-edicao-overlay" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-editar">
+    <div class="modal-edicao-box">
+      <h3 id="titulo-modal-editar">Editar Livro</h3>
+      <form id="form-editar-livro">
+        <input type="hidden" id="editar-id-livro">
+        <div class="linha-dupla">
+          <div class="grupo-campo">
+            <label for="editar-titulo-livro">Título</label>
+            <input type="text" id="editar-titulo-livro" required>
+          </div>
+          <div class="grupo-campo">
+            <label for="editar-autor-livro">Autor</label>
+            <input type="text" id="editar-autor-livro" required>
+          </div>
+        </div>
+
+        <div class="linha-dupla">
+          <div class="grupo-campo">
+            <label for="editar-isbn-livro">ISBN</label>
+            <input type="text" id="editar-isbn-livro" required>
+          </div>
+          <div class="grupo-campo">
+            <label for="editar-capa-arquivo">Nova Capa (JPG, PNG ou WEBP - opcional)</label>
+            <input type="file" id="editar-capa-arquivo" accept="image/jpeg,image/png,image/webp">
+          </div>
+        </div>
+
+        <div id="mensagem-editar-livro" class="mensagem" role="alert"></div>
+
+        <div class="acoes-modal-edicao">
+          <button type="button" id="btn-cancelar-edicao" class="btn">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="js/api.js"></script>
   <script src="js/bibliotecario.js"></script>

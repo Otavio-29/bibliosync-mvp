@@ -58,7 +58,7 @@
     </section>
   </main>
 
-  <!-- Modal simples para exibir detalhes do livro -->
+  <!-- Modal simples para exibir detalhes e solicitar emprestimo -->
   <div id="modal-detalhes" class="modal-fundo" aria-hidden="true">
     <div class="modal-caixa">
       <h3 id="detalhe-titulo">Detalhes do Livro</h3>
@@ -66,7 +66,11 @@
       <p><strong>ISBN:</strong> <span id="detalhe-isbn"></span></p>
       <p><strong>Status:</strong> <span id="detalhe-status"></span></p>
       <p id="detalhe-orientacao" style="font-size: 13px; color: #4a5568;"></p>
-      <div class="centro" style="margin-top: 18px;">
+      <div id="mensagem-modal" class="mensagem" role="alert"></div>
+      <div class="centro" style="margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button type="button" id="btn-solicitar-emprestimo" class="btn btn-sucesso btn-pequeno" style="display: none;">
+          Solicitar Empréstimo
+        </button>
         <button type="button" id="btn-fechar-modal" class="btn btn-primario btn-pequeno">Fechar</button>
       </div>
     </div>

@@ -1,10 +1,31 @@
 ﻿const express = require("express");
 const crypto = require("crypto");
+const path = require("path");
+const fs = require("fs");
 const pool = require("./db");
 
 const router = express.Router();
 
 const PERFIS_PERMITIDOS = ["BIBLIOTECARIO", "ALUNO"];
+
+
+function slugTituloCapa(titulo) {
+  return String(titulo || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function salvarCapaArquivo(titulo, capaBase64) {
+  if (!capaBase64) return;
+  const pasta = path.join(__dirname, "..", "public", "img", "capas");
+  fs.mkdirSync(pasta, { recursive: true });
+  const slug = slugTituloCapa(titulo);
+  if (!slug) return;
+  fs.writeFileSync(path.join(pasta, slug + ".jpg"), Buffer.from(capaBase64, "base64"));
+}
 
 function hashSenha(senha) {
   return crypto.createHash("sha256").update(senha).digest("hex");
@@ -141,6 +162,7 @@ router.post("/livros", async (req, res) => {
       "INSERT INTO livro (titulo, autor, isbn, status) VALUES (?, ?, ?, ?)",
       [titulo, autor, isbn, statusInformado]
     );
+    salvarCapaArquivo(titulo, capa_base64);salvarCapaArquivo(titulo, capa_base64);
     res.status(201).json({
       id_livro: result.insertId,
       titulo,
@@ -281,6 +303,107 @@ router.patch("/emprestimos/:id/devolver", async (req, res) => {
     res.status(400).json({ erro: err.message });
   } finally {
     conn.release();
+  }
+});
+
+
+function removerCapaArquivo(titulo) {
+  const slug = slugTituloCapa(titulo);
+  if (!slug) return;
+  const caminhoArquivo = path.join(__dirname, "..", "public", "img", "capas", slug + ".jpg");
+  if (fs.existsSync(caminhoArquivo)) {
+    fs.unlinkSync(caminhoArquivo);
+  }
+}
+
+router.put("/livros/:id", async (req, res) => {
+  const idLivro = Number(req.params.id);
+  const { titulo, autor, isbn, capa_base64 } = req.body || {};
+
+  if (!idLivro || !titulo || !autor || !isbn) {
+    return res.status(400).json({ erro: "Título, autor e ISBN são obrigatórios." });
+  }
+
+  try {
+    const [atuais] = await pool.query(
+      "SELECT id_livro, titulo, isbn FROM livro WHERE id_livro = ?",
+      [idLivro]
+    );
+    if (!atuais.length) {
+      return res.status(404).json({ erro: "Livro não encontrado." });
+    }
+
+    const [duplicados] = await pool.query(
+      "SELECT id_livro FROM livro WHERE isbn = ? AND id_livro <> ?",
+      [isbn, idLivro]
+    );
+    if (duplicados.length) {
+      return res.status(409).json({ erro: "Já existe outro livro cadastrado com este ISBN." });
+    }
+
+    const tituloAntigo = atuais[0].titulo;
+    await pool.query(
+      "UPDATE livro SET titulo = ?, autor = ?, isbn = ? WHERE id_livro = ?",
+      [titulo, autor, isbn, idLivro]
+    );
+
+    if (capa_base64) {
+      if (slugTituloCapa(tituloAntigo) !== slugTituloCapa(titulo)) {
+        removerCapaArquivo(tituloAntigo);
+      }
+      salvarCapaArquivo(titulo, capa_base64);
+    } else if (slugTituloCapa(tituloAntigo) !== slugTituloCapa(titulo)) {
+      const slugAntigo = slugTituloCapa(tituloAntigo);
+      const slugNovo = slugTituloCapa(titulo);
+      const pasta = path.join(__dirname, "..", "public", "img", "capas");
+      const arquivoAntigo = path.join(pasta, slugAntigo + ".jpg");
+      const arquivoNovo = path.join(pasta, slugNovo + ".jpg");
+      if (fs.existsSync(arquivoAntigo) && !fs.existsSync(arquivoNovo)) {
+        fs.renameSync(arquivoAntigo, arquivoNovo);
+      }
+    }
+
+    return res.json({ mensagem: "Livro atualizado com sucesso." });
+  } catch (erro) {
+    return res.status(500).json({ erro: erro.message || "Erro ao atualizar livro." });
+  }
+});
+
+router.delete("/livros/:id", async (req, res) => {
+  const idLivro = Number(req.params.id);
+  if (!idLivro) {
+    return res.status(400).json({ erro: "ID do livro inválido." });
+  }
+
+  try {
+    const [livros] = await pool.query(
+      "SELECT id_livro, titulo, status FROM livro WHERE id_livro = ?",
+      [idLivro]
+    );
+    if (!livros.length) {
+      return res.status(404).json({ erro: "Livro não encontrado." });
+    }
+
+    if (String(livros[0].status || "").toUpperCase() === "ALUGADO") {
+      return res.status(400).json({ erro: "Não é possível excluir um livro que está alugado." });
+    }
+
+    const [emprestimos] = await pool.query(
+      "SELECT id_emprestimo FROM emprestimo WHERE id_livro = ? LIMIT 1",
+      [idLivro]
+    );
+    if (emprestimos.length) {
+      return res.status(400).json({
+        erro: "Não é possível excluir um livro que possui histórico de empréstimos."
+      });
+    }
+
+    await pool.query("DELETE FROM livro WHERE id_livro = ?", [idLivro]);
+    removerCapaArquivo(livros[0].titulo);
+
+    return res.json({ mensagem: "Livro excluído com sucesso." });
+  } catch (erro) {
+    return res.status(500).json({ erro: erro.message || "Erro ao excluir livro." });
   }
 });
 
