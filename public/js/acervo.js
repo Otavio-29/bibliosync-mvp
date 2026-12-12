@@ -8,17 +8,62 @@ const formBusca = document.getElementById("form-busca");
 const campoBusca = document.getElementById("campo-busca");
 const mensagemAcervo = document.getElementById("mensagem-acervo");
 const mensagemEmprestimos = document.getElementById("mensagem-emprestimos");
-const mensagemModal = document.getElementById("mensagem-modal");
 const identificacaoUsuario = document.getElementById("identificacao-usuario");
 
 const modalDetalhes = document.getElementById("modal-detalhes");
 const btnFecharModal = document.getElementById("btn-fechar-modal");
-const btnSolicitarEmprestimo = document.getElementById("btn-solicitar-emprestimo");
 
 let livrosCarregados = [];
-let livroSelecionado = null;
+let timerToastAcervo = null;
+
 const usuarioLogado = obterUsuarioSessao();
 const idUsuarioLogado = usuarioLogado ? (usuarioLogado.id_usuario ?? usuarioLogado.id) : null;
+
+// Exibe notificacao flutuante visivel em qualquer ponto da rolagem da pagina
+function exibirToastAcervo(texto, isErro = false) {
+  const msg = String(texto || "").trim();
+  if (!msg) return;
+
+  let toast = document.getElementById("toast-notificacao-acervo");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "toast-notificacao-acervo";
+    toast.setAttribute("role", "status");
+    Object.assign(toast.style, {
+      position: "fixed",
+      top: "80px",
+      right: "24px",
+      zIndex: "99999",
+      maxWidth: "420px",
+      padding: "16px 20px",
+      borderRadius: "8px",
+      fontSize: "15px",
+      fontWeight: "600",
+      color: "#ffffff",
+      boxShadow: "0 10px 28px rgba(15, 23, 42, 0.28)",
+      transition: "opacity 0.25s ease, transform 0.25s ease",
+      opacity: "0",
+      transform: "translateY(-10px)",
+      pointerEvents: "none"
+    });
+    document.body.appendChild(toast);
+  }
+
+  toast.style.backgroundColor = isErro ? "#c53030" : "#1f8a4c";
+  toast.style.borderLeft = isErro ? "6px solid #7f1d1d" : "6px solid #14532d";
+  toast.textContent = (isErro ? "⚠️ " : "✅ ") + msg;
+
+  requestAnimationFrame(() => {
+    toast.style.opacity = "1";
+    toast.style.transform = "translateY(0)";
+  });
+
+  if (timerToastAcervo) clearTimeout(timerToastAcervo);
+  timerToastAcervo = setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(-10px)";
+  }, 4500);
+}
 
 // Exibe o nome do usuario na barra superior se estiver logado
 if (usuarioLogado) {
@@ -30,12 +75,14 @@ document.getElementById("btn-sair").addEventListener("click", sairDoSistema);
 
 // Alterna entre "Buscar Acervo" e "Meus Empréstimos"
 document.getElementById("menu-buscar-acervo").addEventListener("click", () => {
+  fecharDetalhes();
   secaoEmprestimos.style.display = "none";
   secaoAcervo.style.display = "block";
   carregarLivros(campoBusca.value.trim());
 });
 
 document.getElementById("menu-meus-emprestimos").addEventListener("click", () => {
+  fecharDetalhes();
   secaoAcervo.style.display = "none";
   secaoEmprestimos.style.display = "block";
   carregarMeusEmprestimos();
@@ -63,11 +110,10 @@ function somarDiasIso(dias) {
 }
 
 // Registra o emprestimo no back-end e atualiza a tela
-async function solicitarEmprestimoLivro(livro, origemModal = false) {
+async function solicitarEmprestimoLivro(livro) {
   if (!livro || !idUsuarioLogado) return;
 
   limparMensagem(mensagemAcervo);
-  if (origemModal) limparMensagem(mensagemModal);
 
   try {
     await requisicaoApi("/emprestimos", {
@@ -82,64 +128,30 @@ async function solicitarEmprestimoLivro(livro, origemModal = false) {
 
     await carregarLivros(campoBusca.value.trim());
 
-    if (origemModal) {
-      mostrarMensagem(mensagemModal, "Empréstimo solicitado com sucesso!", "sucesso");
-      setTimeout(() => {
-        fecharDetalhes();
-      }, 800);
-    } else {
-      mostrarMensagem(mensagemAcervo, `Empréstimo de "${livro.titulo}" realizado com sucesso!`, "sucesso");
-    }
+    const msgSucesso = `Empréstimo de "${livro.titulo}" realizado com sucesso!`;
+    mostrarMensagem(mensagemAcervo, msgSucesso, "sucesso");
+    exibirToastAcervo(msgSucesso, false);
   } catch (erro) {
-    if (origemModal) {
-      mostrarMensagem(mensagemModal, erro.message, "erro");
-    } else {
-      mostrarMensagem(mensagemAcervo, erro.message, "erro");
-    }
+    mostrarMensagem(mensagemAcervo, erro.message, "erro");
+    exibirToastAcervo(erro.message, true);
   }
 }
 
-// Abre modal com os dados do livro selecionado
+// Abre popup centralizada exibindo apenas o titulo e a sinopse do livro
 function abrirDetalhes(idLivro) {
   const livro = livrosCarregados.find((item) => item.id_livro === idLivro);
   if (!livro) return;
 
-  livroSelecionado = livro;
-  limparMensagem(mensagemModal);
-
-  const qtdTotal = Number(livro.quantidade_total ?? 1);
-  const qtdDisp = Number(
-    livro.quantidade_disponivel ?? (livro.status === "DISPONIVEL" ? 1 : 0)
-  );
-  const disponivel = qtdDisp > 0;
-
+  const sinopseTexto = String(livro.sinopse || "").trim();
   document.getElementById("detalhe-titulo").textContent = livro.titulo;
-  document.getElementById("detalhe-autor").textContent = livro.autor;
-  document.getElementById("detalhe-isbn").textContent = livro.isbn;
-  document.getElementById("detalhe-status").textContent = disponivel
-    ? `Disponível (${qtdDisp} de ${qtdTotal} ${qtdTotal === 1 ? "exemplar" : "exemplares"})`
-    : `Alugado (0 de ${qtdTotal} ${qtdTotal === 1 ? "exemplar" : "exemplares"})`;
-
-  if (disponivel && idUsuarioLogado) {
-    btnSolicitarEmprestimo.style.display = "inline-block";
-    document.getElementById("detalhe-orientacao").textContent =
-      "Exemplar disponível. Você pode solicitar o empréstimo agora (prazo padrão de 14 dias).";
-  } else if (disponivel) {
-    btnSolicitarEmprestimo.style.display = "none";
-    document.getElementById("detalhe-orientacao").textContent =
-      "Faça login na tela inicial para solicitar o empréstimo deste exemplar.";
-  } else {
-    btnSolicitarEmprestimo.style.display = "none";
-    document.getElementById("detalhe-orientacao").textContent =
-      "Todos os exemplares deste título estão alugados no momento.";
-  }
+  document.getElementById("detalhe-sinopse").textContent =
+    sinopseTexto || "Sinopse não cadastrada para este livro.";
 
   modalDetalhes.classList.add("ativo");
   modalDetalhes.setAttribute("aria-hidden", "false");
 }
 
 function fecharDetalhes() {
-  livroSelecionado = null;
   modalDetalhes.classList.remove("ativo");
   modalDetalhes.setAttribute("aria-hidden", "true");
 }
@@ -148,9 +160,10 @@ btnFecharModal.addEventListener("click", fecharDetalhes);
 modalDetalhes.addEventListener("click", (evento) => {
   if (evento.target === modalDetalhes) fecharDetalhes();
 });
-
-btnSolicitarEmprestimo.addEventListener("click", async () => {
-  await solicitarEmprestimoLivro(livroSelecionado, true);
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape" && modalDetalhes.classList.contains("ativo")) {
+    fecharDetalhes();
+  }
 });
 
 // Renderiza os cards dos livros na grade
@@ -213,7 +226,7 @@ function renderizarLivros(livros) {
 
     const btnCardSolicitar = card.querySelector(".btn-solicitar-card");
     if (btnCardSolicitar) {
-      btnCardSolicitar.addEventListener("click", () => solicitarEmprestimoLivro(livro, false));
+      btnCardSolicitar.addEventListener("click", () => solicitarEmprestimoLivro(livro));
     }
 
     listaLivros.appendChild(card);
@@ -255,13 +268,14 @@ async function carregarMeusEmprestimos() {
         : emprestimos;
 
     if (!filtrados.length) {
-      tabelaMeusEmprestimos.innerHTML = `<tr><td colspan="5">Nenhum empréstimo encontrado.</td></tr>`;
+      tabelaMeusEmprestimos.innerHTML = `<tr><td colspan="6">Nenhum empréstimo encontrado.</td></tr>`;
       return;
     }
 
     filtrados.forEach((emp) => {
       const linha = document.createElement("tr");
       linha.innerHTML = `
+        <td class="col-id-emp">#${String(emp.id_emprestimo || "").padStart(4, "0")}</td>
         <td>${emp.titulo_livro}</td>
         <td>${emp.isbn}</td>
         <td>${formatarDataBR(emp.data_emprestimo)}</td>

@@ -506,3 +506,113 @@ th {
   padding: 7px 12px;
   font-size: 13px;
 }
+
+
+/* Ajuste isolado de colunas e identificadores nas tabelas de emprestimo */
+#visao-gerenciar-emprestimos table th,
+#visao-gerenciar-emprestimos table td,
+#secao-emprestimos table th,
+#secao-emprestimos table td {
+  padding: 10px 8px;
+  font-size: 14px;
+}
+
+#visao-gerenciar-emprestimos .btn-pequeno {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.col-id-emp {
+  font-family: monospace;
+  font-weight: 700;
+  color: #17376e;
+  white-space: nowrap;
+}
+
+.sub-matricula {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #475569;
+}
+
+
+/* Notificacao flutuante visivel em qualquer altura da rolagem */
+.toast-notificacao {
+  position: fixed;
+  top: 78px;
+  right: 24px;
+  z-index: 9999;
+  max-width: 420px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #1f8a4c;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+  border-left: 5px solid #14532d;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast-notificacao.visivel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast-notificacao.erro {
+  background-color: #c53030;
+  border-left-color: #7f1d1d;
+}
+
+/* Padronizacao de textarea (Sinopse) igual aos inputs do sistema */
+.grupo-campo textarea {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  width: 100%;
+}
+
+/* Popup centralizada de Sinopse (mesmo padrao visual do modal de edicao) */
+#modal-detalhes.ativo,
+#modal-detalhes.aberto {
+  display: flex !important;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+
+#modal-detalhes .modal-caixa {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+#modal-detalhes h3 {
+  color: #17376e;
+  margin-bottom: 12px;
+  font-size: 19px;
+}
+
+#modal-detalhes .sinopse-texto {
+  padding: 12px 14px;
+  background-color: #f8fafc;
+  border-left: 4px solid #17376e;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1f2933;
+}

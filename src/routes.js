@@ -144,7 +144,7 @@ router.post("/usuarios", async (req, res) => {
 router.get("/livros", async (req, res) => {
   try {
     const [rows] = await pool.query(
-      "SELECT id_livro, titulo, autor, isbn, quantidade_total, quantidade_disponivel, status FROM livro ORDER BY id_livro DESC"
+      "SELECT id_livro, titulo, autor, isbn, sinopse, quantidade_total, quantidade_disponivel, status FROM livro ORDER BY id_livro DESC"
     );
     res.json(rows);
   } catch (err) {
@@ -156,6 +156,7 @@ router.post("/livros", async (req, res) => {
   const titulo = String(req.body.titulo || "").trim();
   const autor = String(req.body.autor || "").trim();
   const isbn = String(req.body.isbn || "").trim();
+  const sinopse = String(req.body.sinopse || "").trim() || null;
   const capaBase64 = req.body.capa_base64 || null;
   const qtdInformada = req.body.quantidade_total !== undefined ? Number(req.body.quantidade_total) : 1;
 
@@ -169,8 +170,8 @@ router.post("/livros", async (req, res) => {
 
   try {
     const [result] = await pool.query(
-      "INSERT INTO livro (titulo, autor, isbn, quantidade_total, quantidade_disponivel, status) VALUES (?, ?, ?, ?, ?, 'DISPONIVEL')",
-      [titulo, autor, isbn, qtdInformada, qtdInformada]
+      "INSERT INTO livro (titulo, autor, isbn, sinopse, quantidade_total, quantidade_disponivel, status) VALUES (?, ?, ?, ?, ?, ?, 'DISPONIVEL')",
+      [titulo, autor, isbn, sinopse, qtdInformada, qtdInformada]
     );
     salvarCapaArquivo(titulo, capaBase64);
     res.status(201).json({
@@ -178,6 +179,7 @@ router.post("/livros", async (req, res) => {
       titulo,
       autor,
       isbn,
+      sinopse,
       quantidade_total: qtdInformada,
       quantidade_disponivel: qtdInformada,
       status: "DISPONIVEL"
@@ -192,7 +194,7 @@ router.post("/livros", async (req, res) => {
 
 router.put("/livros/:id", async (req, res) => {
   const idLivro = Number(req.params.id);
-  const { titulo, autor, isbn, capa_base64, quantidade_total } = req.body || {};
+  const { titulo, autor, isbn, sinopse, capa_base64, quantidade_total } = req.body || {};
 
   if (!idLivro || !titulo || !autor || !isbn) {
     return res.status(400).json({ erro: "Título, autor e ISBN são obrigatórios." });
@@ -231,11 +233,12 @@ router.put("/livros/:id", async (req, res) => {
 
     const novaQtdDisponivel = novaQtdTotal - emprestadosAtivos;
     const novoStatus = novaQtdDisponivel > 0 ? "DISPONIVEL" : "ALUGADO";
+    const sinopseLimpa = String(sinopse || "").trim() || null;
 
     const tituloAntigo = livroAtual.titulo;
     await pool.query(
-      "UPDATE livro SET titulo = ?, autor = ?, isbn = ?, quantidade_total = ?, quantidade_disponivel = ?, status = ? WHERE id_livro = ?",
-      [titulo, autor, isbn, novaQtdTotal, novaQtdDisponivel, novoStatus, idLivro]
+      "UPDATE livro SET titulo = ?, autor = ?, isbn = ?, sinopse = ?, quantidade_total = ?, quantidade_disponivel = ?, status = ? WHERE id_livro = ?",
+      [titulo, autor, isbn, sinopseLimpa, novaQtdTotal, novaQtdDisponivel, novoStatus, idLivro]
     );
 
     if (capa_base64) {

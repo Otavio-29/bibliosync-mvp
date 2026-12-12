@@ -29,6 +29,7 @@ const campoTituloLivro = document.getElementById("titulo-livro");
 const campoAutorLivro = document.getElementById("autor-livro");
 const campoIsbnNovoLivro = document.getElementById("isbn-novo-livro");
 const campoQuantidadeNovoLivro = document.getElementById("quantidade-novo-livro");
+const campoSinopseNovoLivro = document.getElementById("sinopse-novo-livro");
 const campoCapaArquivo = document.getElementById("capa-livro-arquivo");
 
 let usuariosCache = [];
@@ -173,6 +174,7 @@ const campoEditarTitulo = document.getElementById("editar-titulo-livro");
 const campoEditarAutor = document.getElementById("editar-autor-livro");
 const campoEditarIsbn = document.getElementById("editar-isbn-livro");
 const campoEditarQuantidade = document.getElementById("editar-quantidade-livro");
+const campoEditarSinopse = document.getElementById("editar-sinopse-livro");
 const campoEditarCapaArquivo = document.getElementById("editar-capa-arquivo");
 const mensagemEditarLivro = document.getElementById("mensagem-editar-livro");
 const btnCancelarEdicao = document.getElementById("btn-cancelar-edicao");
@@ -184,6 +186,9 @@ function abrirModalEdicao(livro) {
   campoEditarAutor.value = livro.autor || "";
   campoEditarIsbn.value = livro.isbn || "";
   campoEditarQuantidade.value = Number(livro.quantidade_total ?? 1);
+  if (campoEditarSinopse) {
+    campoEditarSinopse.value = livro.sinopse || "";
+  }
   campoEditarCapaArquivo.value = "";
   modalEditarLivro.classList.add("ativo");
 }
@@ -215,6 +220,7 @@ if (formEditarLivro) {
     const titulo = campoEditarTitulo.value.trim();
     const autor = campoEditarAutor.value.trim();
     const isbn = campoEditarIsbn.value.trim();
+    const sinopse = campoEditarSinopse ? campoEditarSinopse.value.trim() : "";
     const quantidadeTotal = Number(campoEditarQuantidade.value);
     const arquivoCapa =
       campoEditarCapaArquivo.files && campoEditarCapaArquivo.files[0]
@@ -243,6 +249,7 @@ if (formEditarLivro) {
           titulo,
           autor,
           isbn,
+          sinopse,
           quantidade_total: quantidadeTotal,
           capa_base64: capaBase64
         })
@@ -391,6 +398,10 @@ function aplicarFiltroVisualLivros() {
 
 filtroLivrosBiblio.addEventListener("input", aplicarFiltroVisualLivros);
 
+function formatarIdEmprestimo(id) {
+  return "#" + String(id || "").padStart(4, "0");
+}
+
 function renderizarPendencias(emprestimos) {
   tabelaPendencias.innerHTML = "";
   const pendentes = emprestimos.filter((e) => {
@@ -400,7 +411,7 @@ function renderizarPendencias(emprestimos) {
 
   if (!pendentes.length) {
     tabelaPendencias.innerHTML =
-      "<tr><td colspan=\"5\">Nenhuma pendência de empréstimo no momento.</td></tr>";
+      "<tr><td colspan=\"6\">Nenhuma pendência de empréstimo no momento.</td></tr>";
     return;
   }
 
@@ -409,7 +420,8 @@ function renderizarPendencias(emprestimos) {
     const statusExibido = emp.status_emprestimo === "ATIVO" ? "Alugado" : emp.status_emprestimo;
     const linha = document.createElement("tr");
     linha.innerHTML =
-      "<td>" + emp.nome_usuario + "</td>" +
+      "<td class=\"col-id-emp\">" + formatarIdEmprestimo(emp.id_emprestimo) + "</td>" +
+      "<td><strong>" + emp.nome_usuario + "</strong><br><small class=\"sub-matricula\">Matrícula: " + (emp.matricula || "-") + "</small></td>" +
       "<td>" + emp.titulo_livro + "</td>" +
       "<td>" + statusExibido + "</td>" +
       "<td><span class=\"prazo-badge " + prazoInfo.classe + "\">" + prazoInfo.texto + "</span></td>" +
@@ -550,6 +562,7 @@ formCadastroLivro.addEventListener("submit", async (evento) => {
   const autor = campoAutorLivro.value.trim();
   const isbn = campoIsbnNovoLivro.value.trim();
   const quantidadeTotal = Number(campoQuantidadeNovoLivro.value || 1);
+  const sinopse = campoSinopseNovoLivro ? campoSinopseNovoLivro.value.trim() : "";
   const arquivoCapa = campoCapaArquivo.files && campoCapaArquivo.files[0] ? campoCapaArquivo.files[0] : null;
 
   if (!titulo || !autor || !isbn) {
@@ -577,6 +590,7 @@ formCadastroLivro.addEventListener("submit", async (evento) => {
         titulo,
         autor,
         isbn,
+        sinopse,
         quantidade_total: quantidadeTotal,
         capa_base64: capaBase64,
         capa_mime_type: capaMimeType
