@@ -1,4 +1,4 @@
-﻿// Controle da tela de consulta do acervo e emprestimos do aluno
+// Controle da tela de consulta do acervo e emprestimos do aluno
 
 const secaoAcervo = document.getElementById("secao-acervo");
 const secaoEmprestimos = document.getElementById("secao-emprestimos");
@@ -107,11 +107,18 @@ function abrirDetalhes(idLivro) {
   livroSelecionado = livro;
   limparMensagem(mensagemModal);
 
-  const disponivel = livro.status === "DISPONIVEL";
+  const qtdTotal = Number(livro.quantidade_total ?? 1);
+  const qtdDisp = Number(
+    livro.quantidade_disponivel ?? (livro.status === "DISPONIVEL" ? 1 : 0)
+  );
+  const disponivel = qtdDisp > 0;
+
   document.getElementById("detalhe-titulo").textContent = livro.titulo;
   document.getElementById("detalhe-autor").textContent = livro.autor;
   document.getElementById("detalhe-isbn").textContent = livro.isbn;
-  document.getElementById("detalhe-status").textContent = disponivel ? "Disponível" : "Alugado";
+  document.getElementById("detalhe-status").textContent = disponivel
+    ? `Disponível (${qtdDisp} de ${qtdTotal} ${qtdTotal === 1 ? "exemplar" : "exemplares"})`
+    : `Alugado (0 de ${qtdTotal} ${qtdTotal === 1 ? "exemplar" : "exemplares"})`;
 
   if (disponivel && idUsuarioLogado) {
     btnSolicitarEmprestimo.style.display = "inline-block";
@@ -124,7 +131,7 @@ function abrirDetalhes(idLivro) {
   } else {
     btnSolicitarEmprestimo.style.display = "none";
     document.getElementById("detalhe-orientacao").textContent =
-      "Este exemplar está alugado no momento.";
+      "Todos os exemplares deste título estão alugados no momento.";
   }
 
   modalDetalhes.classList.add("ativo");
@@ -156,7 +163,11 @@ function renderizarLivros(livros) {
   }
 
   livros.forEach((livro) => {
-    const disponivel = livro.status === "DISPONIVEL";
+    const qtdTotal = Number(livro.quantidade_total ?? 1);
+    const qtdDisp = Number(
+      livro.quantidade_disponivel ?? (livro.status === "DISPONIVEL" ? 1 : 0)
+    );
+    const disponivel = qtdDisp > 0;
     const podeSolicitarDireto = disponivel && Boolean(idUsuarioLogado);
     const caminhoCapa = obterCaminhoCapa(livro.titulo);
     const card = document.createElement("article");
@@ -171,6 +182,7 @@ function renderizarLivros(livros) {
         <h3>${livro.titulo}</h3>
         <p><strong>Autor:</strong> ${livro.autor}</p>
         <p><strong>ISBN:</strong> ${livro.isbn}</p>
+        <p><strong>Exemplares:</strong> ${qtdDisp} de ${qtdTotal} ${qtdTotal === 1 ? "disponível" : "disponíveis"}</p>
         <div class="rodape-livro">
           <span class="badge ${disponivel ? "badge-disponivel" : "badge-alugado"}">
             ${disponivel ? "Disponível" : "Alugado"}

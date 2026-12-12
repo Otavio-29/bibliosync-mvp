@@ -22,15 +22,18 @@ const mensagemListaLivros = document.getElementById("mensagem-lista-livros");
 const tabelaPendencias = document.getElementById("tabela-pendencias");
 const tabelaLivrosCadastrados = document.getElementById("tabela-livros-cadastrados");
 const filtroLivrosBiblio = document.getElementById("filtro-livros-biblio");
+const badgeTotalLivros = document.getElementById("badge-total-livros");
 
 const formCadastroLivro = document.getElementById("form-cadastro-livro");
 const campoTituloLivro = document.getElementById("titulo-livro");
 const campoAutorLivro = document.getElementById("autor-livro");
 const campoIsbnNovoLivro = document.getElementById("isbn-novo-livro");
+const campoQuantidadeNovoLivro = document.getElementById("quantidade-novo-livro");
 const campoCapaArquivo = document.getElementById("capa-livro-arquivo");
 
 let usuariosCache = [];
 let livrosCache = [];
+let versaoCapaCache = Date.now();
 
 const usuarioSessao = obterUsuarioSessao();
 if (usuarioSessao) {
@@ -104,9 +107,13 @@ function atualizarPrevia() {
     ? alunoEncontrado.nome
     : (matriculaDigitada ? "Não encontrado" : "-");
 
-  previaLivro.textContent = livroEncontrado
-    ? livroEncontrado.titulo
-    : (isbnDigitado ? "Não encontrado" : "-");
+  if (livroEncontrado) {
+    const qtdDisp = Number(livroEncontrado.quantidade_disponivel ?? (livroEncontrado.status === "DISPONIVEL" ? 1 : 0));
+    const qtdTot = Number(livroEncontrado.quantidade_total ?? 1);
+    previaLivro.textContent = livroEncontrado.titulo + " (" + qtdDisp + "/" + qtdTot + " disp.)";
+  } else {
+    previaLivro.textContent = isbnDigitado ? "Não encontrado" : "-";
+  }
 
   if (alunoEncontrado || livroEncontrado) {
     previaDataEmprestimo.textContent = formatarDataBR(calcularDataIso(0));
@@ -165,6 +172,7 @@ const campoEditarId = document.getElementById("editar-id-livro");
 const campoEditarTitulo = document.getElementById("editar-titulo-livro");
 const campoEditarAutor = document.getElementById("editar-autor-livro");
 const campoEditarIsbn = document.getElementById("editar-isbn-livro");
+const campoEditarQuantidade = document.getElementById("editar-quantidade-livro");
 const campoEditarCapaArquivo = document.getElementById("editar-capa-arquivo");
 const mensagemEditarLivro = document.getElementById("mensagem-editar-livro");
 const btnCancelarEdicao = document.getElementById("btn-cancelar-edicao");
@@ -175,6 +183,7 @@ function abrirModalEdicao(livro) {
   campoEditarTitulo.value = livro.titulo || "";
   campoEditarAutor.value = livro.autor || "";
   campoEditarIsbn.value = livro.isbn || "";
+  campoEditarQuantidade.value = Number(livro.quantidade_total ?? 1);
   campoEditarCapaArquivo.value = "";
   modalEditarLivro.classList.add("ativo");
 }
@@ -206,6 +215,7 @@ if (formEditarLivro) {
     const titulo = campoEditarTitulo.value.trim();
     const autor = campoEditarAutor.value.trim();
     const isbn = campoEditarIsbn.value.trim();
+    const quantidadeTotal = Number(campoEditarQuantidade.value);
     const arquivoCapa =
       campoEditarCapaArquivo.files && campoEditarCapaArquivo.files[0]
         ? campoEditarCapaArquivo.files[0]
@@ -213,6 +223,11 @@ if (formEditarLivro) {
 
     if (!titulo || !autor || !isbn) {
       mostrarMensagem(mensagemEditarLivro, "Preencha título, autor e ISBN.", "erro");
+      return;
+    }
+
+    if (!Number.isInteger(quantidadeTotal) || quantidadeTotal < 1) {
+      mostrarMensagem(mensagemEditarLivro, "Informe uma quantidade de exemplares válida (mínimo 1).", "erro");
       return;
     }
 
@@ -228,6 +243,7 @@ if (formEditarLivro) {
           titulo,
           autor,
           isbn,
+          quantidade_total: quantidadeTotal,
           capa_base64: capaBase64
         })
       });
@@ -254,23 +270,43 @@ function renderizarLivrosCadastrados(livros) {
       )
     : livros;
 
+  if (badgeTotalLivros) {
+    const totalTitulos = filtrados.length;
+    const totalExemplares = filtrados.reduce(
+      (soma, item) => soma + Number(item.quantidade_total ?? 1),
+      0
+    );
+    badgeTotalLivros.textContent =
+      totalTitulos + (totalTitulos === 1 ? " título" : " títulos") +
+      " • " +
+      totalExemplares + (totalExemplares === 1 ? " exemplar" : " exemplares");
+  }
+
   if (!filtrados.length) {
     tabelaLivrosCadastrados.innerHTML =
-      "<tr><td colspan=\"6\">Nenhum livro cadastrado encontrado.</td></tr>";
+      "<tr><td colspan=\"7\">Nenhum livro cadastrado encontrado.</td></tr>";
     return;
   }
 
   filtrados.forEach((livro) => {
-    const disponivel = livro.status === "DISPONIVEL";
+    const qtdTotal = Number(livro.quantidade_total ?? 1);
+    const qtdDisp = Number(
+      livro.quantidade_disponivel ?? (livro.status === "DISPONIVEL" ? 1 : 0)
+    );
+    const disponivel = qtdDisp > 0;
+
     const linha = document.createElement("tr");
+    linha.dataset.busca = (livro.titulo + " " + livro.autor + " " + livro.isbn).toLowerCase();
+    linha.dataset.qtd = String(qtdTotal);
     linha.innerHTML =
       "<td>" +
-        "<img src=\"" + obterCaminhoCapa(livro.titulo) + "?v=" + Date.now() + "\" alt=\"Capa de " + livro.titulo + "\" class=\"mini-capa\">" +
+        "<img src=\"" + obterCaminhoCapa(livro.titulo) + "?v=" + versaoCapaCache + "\" alt=\"Capa de " + livro.titulo + "\" class=\"mini-capa\">" +
         "<span class=\"mini-capa-fallback\" style=\"display: none;\">" + livro.titulo + "</span>" +
       "</td>" +
       "<td>" + livro.titulo + "</td>" +
       "<td>" + livro.autor + "</td>" +
       "<td>" + livro.isbn + "</td>" +
+      "<td class=\"qtd-exemplares\">" + qtdDisp + " / " + qtdTotal + "</td>" +
       "<td>" +
         "<span class=\"badge " + (disponivel ? "badge-disponivel" : "badge-alugado") + "\">" +
           (disponivel ? "Disponível" : "Alugado") +
@@ -314,11 +350,46 @@ function renderizarLivrosCadastrados(livros) {
 
     tabelaLivrosCadastrados.appendChild(linha);
   });
+  aplicarFiltroVisualLivros();
 }
 
-filtroLivrosBiblio.addEventListener("input", () => {
-  renderizarLivrosCadastrados(livrosCache);
-});
+function aplicarFiltroVisualLivros() {
+  const termo = filtroLivrosBiblio.value.trim().toLowerCase();
+  const linhas = Array.from(tabelaLivrosCadastrados.querySelectorAll("tr[data-busca]"));
+  let visiveis = 0;
+  let exemplaresVisiveis = 0;
+
+  linhas.forEach((tr) => {
+    const corresponde = !termo || tr.dataset.busca.includes(termo);
+    tr.style.display = corresponde ? "" : "none";
+    if (corresponde) {
+      visiveis++;
+      exemplaresVisiveis += Number(tr.dataset.qtd || 1);
+    }
+  });
+
+  let linhaVazia = tabelaLivrosCadastrados.querySelector(".linha-sem-resultado");
+  if (visiveis === 0) {
+    if (!linhaVazia) {
+      linhaVazia = document.createElement("tr");
+      linhaVazia.className = "linha-sem-resultado";
+      linhaVazia.innerHTML = '<td colspan="7">Nenhum livro cadastrado encontrado.</td>';
+      tabelaLivrosCadastrados.appendChild(linhaVazia);
+    }
+    linhaVazia.style.display = "";
+  } else if (linhaVazia) {
+    linhaVazia.style.display = "none";
+  }
+
+  if (badgeTotalLivros) {
+    badgeTotalLivros.textContent =
+      visiveis + (visiveis === 1 ? " título" : " títulos") +
+      " • " +
+      exemplaresVisiveis + (exemplaresVisiveis === 1 ? " exemplar" : " exemplares");
+  }
+}
+
+filtroLivrosBiblio.addEventListener("input", aplicarFiltroVisualLivros);
 
 function renderizarPendencias(emprestimos) {
   tabelaPendencias.innerHTML = "";
@@ -365,6 +436,47 @@ function renderizarPendencias(emprestimos) {
   });
 }
 
+function atualizarIndicadores(livros, emprestimos) {
+  const elAcervo = document.getElementById("ind-acervo");
+  const elAcervoSub = document.getElementById("ind-acervo-sub");
+  const elDisponiveis = document.getElementById("ind-disponiveis");
+  const elEmprestados = document.getElementById("ind-emprestados");
+  const elAtrasados = document.getElementById("ind-atrasados");
+  if (!elAcervo) return;
+
+  const totalTitulos = livros.length;
+  const totalExemplares = livros.reduce((acc, l) => acc + Number(l.quantidade_total ?? 1), 0);
+  const totalDisponiveis = livros.reduce(
+    (acc, l) => acc + Number(l.quantidade_disponivel ?? (l.status === "DISPONIVEL" ? 1 : 0)),
+    0
+  );
+
+  const ativos = emprestimos.filter((e) => {
+    const st = String(e.status_emprestimo || "").toUpperCase();
+    return st !== "DEVOLVIDO" && st !== "CONCLUIDO";
+  });
+
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  const atrasados = ativos.filter((e) => {
+    if (!e.data_devolucao) return false;
+    const [ano, mes, dia] = String(e.data_devolucao).slice(0, 10).split("-").map(Number);
+    const dev = new Date(ano, (mes || 1) - 1, dia || 1);
+    dev.setHours(0, 0, 0, 0);
+    return dev < hoje;
+  });
+
+  elAcervo.textContent = totalTitulos + (totalTitulos === 1 ? " título" : " títulos");
+  elAcervoSub.textContent = totalExemplares + (totalExemplares === 1 ? " exemplar no total" : " exemplares no total");
+  elDisponiveis.textContent = String(totalDisponiveis);
+  elEmprestados.textContent = String(ativos.length);
+  elAtrasados.textContent = String(atrasados.length);
+
+  elAtrasados.classList.remove("indicador-alerta", "indicador-verde");
+  elAtrasados.classList.add(atrasados.length > 0 ? "indicador-alerta" : "indicador-verde");
+}
+
 async function carregarDadosBase() {
   limparMensagem(mensagemListaLivros);
   try {
@@ -376,9 +488,11 @@ async function carregarDadosBase() {
 
     usuariosCache = usuarios;
     livrosCache = livros;
+    versaoCapaCache = Date.now();
     atualizarPrevia();
     renderizarPendencias(emprestimos);
     renderizarLivrosCadastrados(livrosCache);
+    atualizarIndicadores(livrosCache, emprestimos);
   } catch (erro) {
     mostrarMensagem(mensagemPendencias, erro.message, "erro");
     mostrarMensagem(mensagemListaLivros, erro.message, "erro");
@@ -435,10 +549,16 @@ formCadastroLivro.addEventListener("submit", async (evento) => {
   const titulo = campoTituloLivro.value.trim();
   const autor = campoAutorLivro.value.trim();
   const isbn = campoIsbnNovoLivro.value.trim();
+  const quantidadeTotal = Number(campoQuantidadeNovoLivro.value || 1);
   const arquivoCapa = campoCapaArquivo.files && campoCapaArquivo.files[0] ? campoCapaArquivo.files[0] : null;
 
   if (!titulo || !autor || !isbn) {
     mostrarMensagem(mensagemLivro, "Preencha título, autor e ISBN do livro.", "erro");
+    return;
+  }
+
+  if (!Number.isInteger(quantidadeTotal) || quantidadeTotal < 1) {
+    mostrarMensagem(mensagemLivro, "Informe uma quantidade de exemplares válida (mínimo 1).", "erro");
     return;
   }
 
@@ -457,6 +577,7 @@ formCadastroLivro.addEventListener("submit", async (evento) => {
         titulo,
         autor,
         isbn,
+        quantidade_total: quantidadeTotal,
         capa_base64: capaBase64,
         capa_mime_type: capaMimeType
       })
@@ -464,6 +585,7 @@ formCadastroLivro.addEventListener("submit", async (evento) => {
 
     mostrarMensagem(mensagemLivro, "Livro cadastrado com sucesso!", "sucesso");
     formCadastroLivro.reset();
+    campoQuantidadeNovoLivro.value = "1";
     await carregarDadosBase();
   } catch (erro) {
     mostrarMensagem(mensagemLivro, erro.message, "erro");

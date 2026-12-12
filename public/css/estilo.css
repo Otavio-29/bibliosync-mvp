@@ -127,6 +127,18 @@ body {
 }
 
 /* Campos e botoes */
+.linha-dupla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 680px) {
+  .linha-dupla {
+    grid-template-columns: 1fr;
+  }
+}
+
 .grupo-campo {
   display: flex;
   flex-direction: column;
@@ -170,6 +182,60 @@ body {
 
 .btn-perigo:hover {
   background-color: #9b2c2c;
+}
+
+/* Cabecalho, badge e barra de pesquisa de Livros Cadastrados (Bibliotecario) */
+.cabecalho-livros-cadastrados {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.titulo-com-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-contagem {
+  display: inline-block;
+  background-color: #e0e7ff;
+  color: #17376e;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.barra-filtro-livros {
+  flex: 1;
+  min-width: 300px;
+  max-width: 460px;
+}
+
+#filtro-livros-biblio {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  background-color: #ffffff;
+}
+
+#filtro-livros-biblio:focus {
+  outline: none;
+  border-color: #17376e;
+  box-shadow: 0 0 0 3px rgba(23, 55, 110, 0.12);
+}
+
+.qtd-exemplares {
+  font-weight: 700;
+  color: #17376e;
+  white-space: nowrap;
 }
 
 /* Acervo do aluno */
@@ -228,7 +294,7 @@ table {
 
 th,
 td {
-  padding: 12px 16px;
+  padding: 12px 14px;
   text-align: left;
   border-bottom: 1px solid #e2e8f0;
   vertical-align: middle;
@@ -367,4 +433,76 @@ th {
 #lista-livros button {
   margin-top: 6px;
   margin-right: 6px;
+}
+
+
+/* Centralizacao isolada dos botoes de acao dos formularios */
+.acao-centralizada {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+
+/* Faixa compacta de indicadores no painel do bibliotecario */
+.painel-indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .painel-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card-indicador {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  border-top: 4px solid #17376e;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.indicador-rotulo {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #475569;
+  font-weight: bold;
+}
+
+.indicador-valor {
+  font-size: 24px;
+  color: #17376e;
+  line-height: 1.2;
+}
+
+.indicador-valor.indicador-verde {
+  color: #1f8a4c;
+}
+
+.indicador-valor.indicador-alerta {
+  color: #c53030;
+}
+
+.indicador-sub {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Ajuste de largura da tabela de 7 colunas em Livros Cadastrados */
+#visao-livros-cadastrados th,
+#visao-livros-cadastrados td {
+  padding: 10px 8px;
+  font-size: 14px;
+}
+#visao-livros-cadastrados .btn-pequeno {
+  padding: 7px 12px;
+  font-size: 13px;
 }

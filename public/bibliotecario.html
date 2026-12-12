@@ -24,6 +24,29 @@
 
   <main class="container">
     <div id="visao-gerenciar-emprestimos">
+      <section class="painel-indicadores" aria-label="Indicadores da Biblioteca">
+        <div class="card-indicador">
+          <span class="indicador-rotulo">Acervo Total</span>
+          <strong id="ind-acervo" class="indicador-valor">-</strong>
+          <small id="ind-acervo-sub" class="indicador-sub">-</small>
+        </div>
+        <div class="card-indicador">
+          <span class="indicador-rotulo">Disponíveis</span>
+          <strong id="ind-disponiveis" class="indicador-valor indicador-verde">-</strong>
+          <small class="indicador-sub">prontos para empréstimo</small>
+        </div>
+        <div class="card-indicador">
+          <span class="indicador-rotulo">Emprestados</span>
+          <strong id="ind-emprestados" class="indicador-valor">-</strong>
+          <small class="indicador-sub">empréstimos ativos</small>
+        </div>
+        <div class="card-indicador">
+          <span class="indicador-rotulo">Em Atraso</span>
+          <strong id="ind-atrasados" class="indicador-valor">-</strong>
+          <small class="indicador-sub">prazo vencido</small>
+        </div>
+      </section>
+
       <section class="card card-centralizado">
         <h2>Registro de Novo Empréstimo</h2>
 
@@ -110,28 +133,40 @@
             </div>
 
             <div class="grupo-campo">
-              <label for="capa-livro-arquivo">Capa do Livro (JPG, PNG ou WEBP)</label>
-              <input type="file" id="capa-livro-arquivo" accept="image/jpeg,image/png,image/webp">
+              <label for="quantidade-novo-livro">Quantidade de Exemplares</label>
+              <input type="number" id="quantidade-novo-livro" min="1" value="1" required>
             </div>
+          </div>
+
+          <div class="grupo-campo">
+            <label for="capa-livro-arquivo">Capa do Livro (JPG, PNG ou WEBP)</label>
+            <input type="file" id="capa-livro-arquivo" accept="image/jpeg,image/png,image/webp">
           </div>
 
           <div id="mensagem-livro" class="mensagem" role="alert"></div>
 
-          <button type="submit" class="btn btn-primario">Cadastrar Livro</button>
+          <div class="acao-centralizada">
+            <button type="submit" class="btn btn-primario">Cadastrar Livro</button>
+          </div>
         </form>
       </section>
     </div>
 
     <div id="visao-livros-cadastrados" style="display: none;">
       <section class="card">
-        <h2>Livros Cadastrados</h2>
+        <div class="cabecalho-livros-cadastrados">
+          <div class="titulo-com-badge">
+            <h2>Livros Cadastrados</h2>
+            <span id="badge-total-livros" class="badge-contagem">Acervo</span>
+          </div>
 
-        <div class="barra-filtro-livros">
-          <input
-            type="text"
-            id="filtro-livros-biblio"
-            placeholder="Filtrar livros cadastrados por título, autor ou ISBN..."
-          >
+          <div class="barra-filtro-livros">
+            <input
+              type="text"
+              id="filtro-livros-biblio"
+              placeholder="Filtrar livros cadastrados por título, autor ou ISBN..."
+            >
+          </div>
         </div>
 
         <div id="mensagem-lista-livros" class="mensagem" role="alert"></div>
@@ -143,6 +178,7 @@
               <th>Título</th>
               <th>Autor</th>
               <th>ISBN</th>
+              <th>Exemplares</th>
               <th>Status</th>
               <th>Ações</th>
             </tr>
@@ -153,7 +189,6 @@
     </div>
   </main>
 
-  
   <div id="modal-editar-livro" class="modal-edicao-overlay" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-editar">
     <div class="modal-edicao-box">
       <h3 id="titulo-modal-editar">Editar Livro</h3>
@@ -176,9 +211,14 @@
             <input type="text" id="editar-isbn-livro" required>
           </div>
           <div class="grupo-campo">
-            <label for="editar-capa-arquivo">Nova Capa (JPG, PNG ou WEBP - opcional)</label>
-            <input type="file" id="editar-capa-arquivo" accept="image/jpeg,image/png,image/webp">
+            <label for="editar-quantidade-livro">Quantidade Total de Exemplares</label>
+            <input type="number" id="editar-quantidade-livro" min="1" required>
           </div>
+        </div>
+
+        <div class="grupo-campo">
+          <label for="editar-capa-arquivo">Nova Capa (JPG, PNG ou WEBP - opcional)</label>
+          <input type="file" id="editar-capa-arquivo" accept="image/jpeg,image/png,image/webp">
         </div>
 
         <div id="mensagem-editar-livro" class="mensagem" role="alert"></div>

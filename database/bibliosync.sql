@@ -17,6 +17,8 @@ CREATE TABLE livro (
     titulo VARCHAR(150) NOT NULL,
     autor VARCHAR(100) NOT NULL,
     isbn VARCHAR(20) NOT NULL UNIQUE,
+    quantidade_total INT NOT NULL DEFAULT 1,
+    quantidade_disponivel INT NOT NULL DEFAULT 1,
     status VARCHAR(20) NOT NULL DEFAULT 'DISPONIVEL'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -48,3 +50,12 @@ INSERT INTO emprestimo (id_usuario, id_livro, data_emprestimo, data_devolucao, s
 (3, 2, '2026-10-15', '2026-11-10', 'ATIVO'),
 (3, 3, '2026-10-18', '2026-11-12', 'ATIVO'),
 (4, 1, '2026-08-01', '2026-08-31', 'CONCLUIDO');
+
+-- Carga complementar de livros
+INSERT IGNORE INTO livro (titulo, autor, isbn, quantidade_total, quantidade_disponivel, status) VALUES
+('Engenharia de Software Moderna', 'Marco Tulio Valente', '9786500019506', 3, 2, 'DISPONIVEL'),
+('Sistemas de Banco de Dados', 'Ramez Elmasri', '9788543025001', 2, 2, 'DISPONIVEL'),
+('Arquitetura Limpa', 'Robert C. Martin', '9788550804606', 3, 2, 'DISPONIVEL'),
+('JavaScript: O Guia Definitivo', 'David Flanagan', '9788565837194', 2, 2, 'DISPONIVEL'),
+('Redes de Computadores', 'Andrew S. Tanenbaum', '9788582605608', 2, 2, 'DISPONIVEL'),
+('Algoritmos: Teoria e Prática', 'Thomas H. Cormen', '9788535236996', 2, 2, 'DISPONIVEL');
